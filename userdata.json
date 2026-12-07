@@ -1,0 +1,36 @@
+from http.server import HTTPServer, BaseHTTPRequestHandler
+import json
+import os
+
+class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
+
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        with open('gameData.json') as file:
+            self.wfile.write(file.read().encode())
+
+    def do_POST(self):
+        self.data_string = self.rfile.read(int(self.headers['Content-Length'])) 
+        self.send_response(200)
+        self.end_headers()
+        data = self.data_string.decode()
+
+        if os.path.isfile('userDataBase.json') == False:
+            print('Making New File')
+            userData = {}
+            userData["users"] = []
+            with open('userDataBase.json','w') as outfile:
+                json.dump(userData,outfile)
+
+        print('Appending userDataBase File')
+        with open('userDataBase.json','r') as file:
+            userData = json.load(file)
+            userData["users"].append(data)
+            print(userData)
+        with open('userDataBase.json','w') as file:
+            json.dump(userData,file,indent=4)
+
+print('Stated Server Listening on Port 4758...')
+httpd = HTTPServer(('', 4758), SimpleHTTPRequestHandler)
+httpd.serve_forever()
